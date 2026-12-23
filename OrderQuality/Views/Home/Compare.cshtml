@@ -1,0 +1,215 @@
+@model ComparisonViewModel
+@using OrderQuality.Services
+@{
+    ViewData["Title"] = "Сравнение";
+    var first = Model.First;
+    var second = Model.Second;
+}
+<h1>Сравнение выгрузок</h1>
+@if (first == null || second == null)
+{
+    <section>
+        <p>Для сравнения нужны две выгрузки. Загрузите файлы или откройте готовый пример.</p>
+        <form method="post" asp-action="Demo"><button>Загрузить два примера</button></form>
+    </section>
+}
+else
+{
+    <section>
+        <form method="get" asp-action="Compare" class="filters">
+            <input type="hidden" name="showFields" value="@(Model.ShowFields ? "true" : "false")">
+            <label>Исходная выгрузка<select name="first">
+            @foreach (var file in Model.Files)
+            {
+                <option value="@file.Id" selected="@(file.Id == first.Upload.Id)">№@file.Id · @file.FileName</option>
+            }
+            </select></label>
+            <label>Сравниваемая выгрузка<select name="second">
+            @foreach (var file in Model.Files)
+            {
+                <option value="@file.Id" selected="@(file.Id == second.Upload.Id)">№@file.Id · @file.FileName</option>
+            }
+            </select></label>
+            <label>Статус заказа<select name="orderStatus">
+                <option value="">Все статусы</option>
+                <option value="none" selected="@(Model.OrderStatus == "none")">Без статуса</option>
+                @foreach (string code in Model.StatusCodes)
+                {
+                    <option value="@code" selected="@(code == Model.OrderStatus)">@OrderQuality.Services.OrderChecks.StatusLabel(code)</option>
+                }
+            </select></label>
+            <button class="primary">Сравнить</button>
+        </form>
+    </section>
+    @if ((!first.UsesNewRules && first.Upload.Messages.Count > 0) || (!second.UsesNewRules && second.Upload.Messages.Count > 0))
+    {
+        <p class="error">Есть прежние результаты. Для сравнения по правилам повторно проверьте эти выгрузки через «Обзор». Сравнение исходных полей доступно для всех выгрузок.</p>
+    }
+    @if (first.Upload.Messages.Count == 0 || second.Upload.Messages.Count == 0)
+    {
+        <p class="error">По выбранному статусу в одной из выгрузок нет сообщений. Проценты нельзя сопоставить.</p>
+    }
+    <div class="metrics comparison">
+        @foreach (var summary in new[] { first, second })
+        {
+            <a class="metric" asp-action="Index" asp-route-id="@summary.Upload.Id" asp-route-orderStatus="@Model.OrderStatus"
+               asp-route-status="failed" asp-fragment="messages">
+                <span>Нарушения · №@summary.Upload.Id</span>
+                <strong>@(summary.Upload.Messages.Count > 0 ? summary.MessageRate.ToString("0.##") + "%" : "—")</strong>
+                @summary.ProblemMessages из @summary.Upload.Messages.Count сообщений · @summary.ProblemOrders заказов
+                @if (summary.FirstMessageUtc.HasValue)
+                {
+                    <div class="muted">@summary.FirstMessageUtc.Value.ToString("dd.MM.yyyy HH:mm") — @(summary.LastMessageUtc?.ToString("dd.MM.yyyy HH:mm")) UTC</div>
+                }
+            </a>
+        }
+        <div class="metric">
+            <span>Изменение доли</span>
+            <strong>@(first.Upload.Messages.Count > 0 && second.Upload.Messages.Count > 0 && first.UsesNewRules == second.UsesNewRules ? (second.MessageRate - first.MessageRate).ToString("+0.##;-0.##;0") + " п. п." : "—")</strong>
+            Сравниваемая минус исходная
+        </div>
+    </div>
+    <section>
+        <h2>Доля сообщений с нарушением по каждому правилу</h2>
+        <p>Процент считаем только среди сообщений, где правило удалось проверить. Нажми на число, чтобы открыть сообщения.</p>
+        @{
+            var relevantRules = first.Rules.Where(r => r.Failed > 0).Select(r => r.Name)
+                .Union(second.Rules.Where(r => r.Failed > 0).Select(r => r.Name)).ToHashSet();
+        }
+        @if (relevantRules.Count > 0 && first.UsesNewRules == second.UsesNewRules)
+        {
+            <div class="chart wide"><canvas id="compare" data-first="@JsonSerializer.Serialize(first.Rules.Where(r => relevantRules.Contains(r.Name)))"
+                data-second="@JsonSerializer.Serialize(second.Rules.Where(r => relevantRules.Contains(r.Name)))"></canvas></div>
+        }
+        <div class="scroll">
+        <table>
+            <thead><tr><th>Правило</th><th>Исходная</th><th>Пропуски</th><th>Сравниваемая</th><th>Пропуски</th><th>Изменение</th></tr></thead>
+            <tbody>
+            @for (int i = 0; i < first.Rules.Count; i++)
+            {
+                var a = first.Rules[i];
+                var b = second.Rules[i];
+                double? change = first.UsesNewRules == second.UsesNewRules ? b.Rate - a.Rate : null;
+                <tr>
+                    @{ var guide = RuleGuide.Find(a.Name); }
+                    <td><a asp-action="Rules" asp-fragment="@(guide?.Id)">@a.Name</a></td>
+                    @foreach (var rule in new[] { a, b })
+                    {
+                        int id = rule == a ? first.Upload.Id : second.Upload.Id;
+                        <td>
+                            @if (rule.Failed > 0)
+                            {
+                                <a asp-action="Index" asp-route-id="@id" asp-route-rule="@rule.Name" asp-route-status="failed"
+                                   asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages">@rule.Failed</a>
+                            }
+                            else
+                            {
+                                <span class="muted">0</span>
+                            }
+                            из @(rule.Passed + rule.Failed) · @(rule.Rate.HasValue ? rule.Rate.Value.ToString("0.##") + "%" : "—")
+                        </td>
+                        <td>
+                            @if (rule.Unknown > 0)
+                            {
+                                <div><a asp-action="Index" asp-route-id="@id" asp-route-rule="@rule.Name" asp-route-status="unknown"
+                                        asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages">@rule.Unknown не проверено</a></div>
+                            }
+                            @if (rule.NotApplicable > 0)
+                            {
+                                <div><a asp-action="Index" asp-route-id="@id" asp-route-rule="@rule.Name" asp-route-status="not-applicable"
+                                        asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages">@rule.NotApplicable не применимо</a></div>
+                            }
+                            @if (rule.Unknown == 0 && rule.NotApplicable == 0)
+                            {
+                                <span class="muted">—</span>
+                            }
+                        </td>
+                    }
+                    <td class="@(change > 0 ? "red" : change < 0 ? "green" : "")">
+                        @(change.HasValue ? change.Value.ToString("+0.##;-0.##;0") + " п. п." : "—")
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    </section>
+    @if (first.Upload.Messages.Count > 0 && second.Upload.Messages.Count > 0)
+    {
+        <section id="fields">
+            <div class="heading">
+                <div>
+                    <h2>Изменения в составе данных</h2>
+                    <p>Показывает, какие поля перестали приходить, стали реже заполняться или поменяли формат.</p>
+                </div>
+                @if (Model.ShowFields)
+                {
+                    <a asp-action="Compare" asp-route-first="@first.Upload.Id" asp-route-second="@second.Upload.Id"
+                       asp-route-orderStatus="@Model.OrderStatus" asp-fragment="fields">Скрыть поля</a>
+                }
+            </div>
+            @if (!Model.ShowFields)
+            {
+                <a class="action-link" asp-action="Compare" asp-route-first="@first.Upload.Id" asp-route-second="@second.Upload.Id"
+                   asp-route-orderStatus="@Model.OrderStatus" asp-route-showFields="true" asp-fragment="fields">Проверить поля выгрузок</a>
+            }
+            else
+            {
+                <form method="get" asp-action="Compare" asp-fragment="fields" class="filters">
+                    <input type="hidden" name="first" value="@first.Upload.Id">
+                    <input type="hidden" name="second" value="@second.Upload.Id">
+                    <input type="hidden" name="orderStatus" value="@Model.OrderStatus">
+                    <input type="hidden" name="showFields" value="true">
+                    <label>Путь поля<input name="fieldSearch" value="@Model.FieldSearch" placeholder="Например, planning.protocolId"></label>
+                    <label>Поля<select name="changesOnly">
+                        <option value="true" selected="@Model.ChangesOnly">Только изменения</option>
+                        <option value="false" selected="@(!Model.ChangesOnly)">Все поля</option>
+                    </select></label>
+                    <button class="primary">Показать</button>
+                </form>
+                @if (Model.FieldCount == 0)
+                {
+                    <p>@(Model.ChangesOnly && Model.FieldSearch.Length == 0 ? "Изменений в заполненности и форматах не найдено." : "Полей по указанному пути не найдено.")</p>
+                }
+                else
+                {
+                    <p>Показано @Model.Fields.Count из @Model.FieldCount.</p>
+                    <div class="scroll"><table>
+                        <thead><tr><th>Поле</th><th>До</th><th>После</th><th>Разница</th><th>Вложенные значения, до → после</th></tr></thead>
+                        <tbody>
+                            @foreach (var field in Model.Fields)
+                            {
+                                <tr>
+                                    <td><a asp-action="Compare" asp-route-first="@first.Upload.Id" asp-route-second="@second.Upload.Id"
+                                           asp-route-orderStatus="@Model.OrderStatus" asp-route-fieldSearch="@field.Path"
+                                           asp-route-changesOnly="false" asp-route-showFields="true" asp-fragment="fields"><code>@field.Path</code></a>
+                                        <div class="muted">@FieldInspector.FormatLabel(field.Expected)</div></td>
+                                    <td><partial name="_FieldValues" model="@( (field.First, first.Upload.Messages.Count, field.FirstMissingMessage) )" /></td>
+                                    <td><partial name="_FieldValues" model="@( (field.Second, second.Upload.Messages.Count, field.SecondMissingMessage) )" /></td>
+                                    <td>
+                                        <strong>@(field.Change.HasValue ? field.Change.Value.ToString("+0.##;-0.##;0") + " п. п." : "—")</strong>
+                                        @if (field.SeenBefore && !field.SeenAfter) { <div>Поле исчезло</div> }
+                                        @if (!field.SeenBefore && field.SeenAfter) { <div>Поле появилось</div> }
+                                        @if (field.TypesChanged) { <div>Изменились типы</div> }
+                                        @if (field.PresenceChange.HasValue && Math.Abs(field.PresenceChange.Value - (field.Change ?? 0)) > 0.001)
+                                        {
+                                            <div class="muted">Наличие поля @(field.PresenceChange.Value.ToString("+0.##;-0.##;0")) п. п.</div>
+                                        }
+                                        @if (field.FormatChange.HasValue && Math.Abs(field.FormatChange.Value) > 0.001)
+                                        {
+                                            <div>Ошибки формата @(field.FormatChange.Value.ToString("+0.##;-0.##;0")) п. п.</div>
+                                        }
+                                    </td>
+                                    <td>@(field.Path.Contains("[]") ? $"{field.First.Values} / {field.First.Places} → {field.Second.Values} / {field.Second.Places}" : "—")
+                                        @if (field.Path.Contains("[]") && field.NestedChange.HasValue && Math.Abs(field.NestedChange.Value) > 0.001)
+                                        {
+                                            <div class="muted">@(field.NestedChange.Value.ToString("+0.##;-0.##;0")) п. п.</div>
+                                        }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table></div>
+                }
+            }
+        </section>
+    }
+}

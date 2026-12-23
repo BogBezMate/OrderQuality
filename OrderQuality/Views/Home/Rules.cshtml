@@ -1,0 +1,65 @@
+@model IReadOnlyList<OrderQuality.Services.RuleGuideEntry>
+@using OrderQuality.Services
+@{
+    ViewData["Title"] = "Справочник правил";
+}
+<h1>Справочник правил</h1>
+<p>Условия для текущей версии проверок ALL_Order. <a href="#outcomes">Как считаются результаты</a></p>
+<section>
+    <div class="scroll">
+        <table class="rules-guide">
+            <thead><tr><th>Правило и поля</th><th>Когда применяется</th><th>Что проверяем</th></tr></thead>
+            <tbody>
+                @foreach (var rule in Model)
+                {
+                    <tr id="@rule.Id">
+                        <td><strong>@rule.Name</strong><div><code>@rule.Fields</code></div></td>
+                        <td>@rule.Applies</td>
+                        <td>@rule.Criteria</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<section id="outcomes">
+    <h2>Как считаем результаты</h2>
+    <dl>
+        <dt><strong>Нарушено</strong></dt><dd>Есть хотя бы одно нарушение по выбранному правилу.</dd>
+        <dt><strong>Не проверено</strong></dt><dd>Нарушений по правилу нет, но для завершения проверки не хватило данных.</dd>
+        <dt><strong>Пройдено</strong></dt><dd>Применённые проверки по правилу завершены без нарушений.</dd>
+        <dt><strong>Не применимо</strong></dt><dd>В сохранённом сообщении нет результата этого правила. По числу в сводке можно открыть такие записи и посмотреть причину.</dd>
+    </dl>
+    <p>Доля нарушений по правилу рассчитывается среди сообщений с результатом «Пройдено» или «Нарушено».</p>
+</section>
+<section>
+    <details>
+        <summary>Статусы для проверок оформления</summary>
+        <p>Список используется правилами «Способ и склад отгрузки», «Плановая дата и протокол», «Адрес для доставки» и «Код пункта выдачи». Дополнительно учитываются тип сообщения и товарные позиции.</p>
+        <div class="scroll"><table>
+            <thead><tr><th>Статус заказа</th><th>Код</th></tr></thead>
+            <tbody>
+                @foreach (string code in OrderChecks.RegistrationStatusCodes.OrderBy(OrderChecks.StatusLabel))
+                {
+                    <tr><td>@OrderChecks.StatusLabel(code)</td><td><code>@code</code></td></tr>
+                }
+            </tbody>
+        </table></div>
+    </details>
+</section>
+<section>
+    <details id="field-formats">
+        <summary>Поля схемы и ожидаемые форматы · @OrderCatalog.Fields.Count</summary>
+        <div class="scroll">
+            <table>
+                <thead><tr><th>Путь в сообщении</th><th>Формат</th></tr></thead>
+                <tbody>
+                    @foreach (var field in OrderCatalog.Fields)
+                    {
+                        <tr><td><code>@field.Key</code></td><td>@FieldInspector.FormatLabel(field.Value)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </details>
+</section>

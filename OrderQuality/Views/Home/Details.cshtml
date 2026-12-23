@@ -1,0 +1,78 @@
+@model MessageDetailsViewModel
+@using OrderQuality.Services
+@{
+    ViewData["Title"] = "Сообщение";
+    var message = Model.Message;
+    var selected = Model.SelectedRule;
+    var focusedChecks = Model.Checks.Where(check => check.Result.Rule == Model.Rule).ToList();
+    var displayed = selected == null || Model.ShowAll ? Model.Checks : focusedChecks;
+}
+<a asp-action="Index" asp-route-id="@message.UploadId" asp-route-rule="@Model.Rule" asp-route-status="@Model.Status"
+   asp-route-search="@Model.Search" asp-route-orderStatus="@Model.OrderStatus" asp-route-pageNumber="@Model.PageNumber" asp-fragment="messages">
+   ← К списку сообщений</a>
+<h1>Заказ @(message.Number ?? "без номера")</h1>
+<p>Сообщение №@message.Position · GUID @(message.OrderId ?? "не определён") · @OrderChecks.StatusLabel(message.StatusCode)</p>
+<section id="checks">
+    <div class="heading">
+        <h2>Результаты по полям</h2>
+        @if (selected != null)
+        {
+            <a asp-action="Details" asp-route-id="@message.Id" asp-route-rule="@Model.Rule" asp-route-status="@Model.Status"
+               asp-route-search="@Model.Search" asp-route-orderStatus="@Model.OrderStatus" asp-route-pageNumber="@Model.PageNumber"
+               asp-route-showAll="@(!Model.ShowAll ? "true" : "false")" asp-fragment="checks">
+                @(Model.ShowAll ? "Только выбранное правило" : "Все правила сообщения →")
+            </a>
+        }
+    </div>
+    @if (selected != null)
+    {
+        <p><a asp-action="Rules" asp-fragment="@selected.Id">@selected.Name</a>
+            <span class="tag @ReviewOutcome.Color(ReviewOutcome.Get(focusedChecks.Select(c => c.Result)))">
+                @ReviewOutcome.Label(ReviewOutcome.Get(focusedChecks.Select(c => c.Result)))
+            </span>
+        </p>
+        @if (Model.SkippedReason != null)
+        {
+            <p>@Model.SkippedReason</p>
+            <details>
+                <summary>Условия правила</summary>
+                <p>@selected.Applies</p>
+                <p>@selected.Criteria</p>
+            </details>
+        }
+    }
+
+    @foreach (var outcome in new[] { Outcome.Failed, Outcome.Unknown, Outcome.Passed })
+    {
+        var rows = displayed.Where(check => check.Result.Outcome == outcome).ToList();
+        if (rows.Count == 0)
+        {
+            continue;
+        }
+        <details open="@((selected != null && !Model.ShowAll) || outcome != Outcome.Passed)">
+            <summary>@(outcome == Outcome.Failed ? "Нарушено" : outcome == Outcome.Unknown ? "Не проверено" : "Пройдено") · @rows.Count</summary>
+            <div class="scroll"><table>
+                <thead><tr><th>Правило</th><th>Поле</th><th>Данные проверки</th><th>Пояснение</th></tr></thead>
+                <tbody>
+                    @foreach (var check in rows)
+                    {
+                        var result = check.Result;
+                        var guide = RuleGuide.Find(result.Rule);
+                        <tr>
+                            <td><a asp-action="Rules" asp-fragment="@(guide?.Id)">@result.Rule</a></td>
+                            <td><code>@result.Field</code></td>
+                            <td class="value">@check.Evidence</td>
+                            <td>@result.Explanation</td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+        </details>
+    }
+</section>
+<section id="source">
+    <details>
+        <summary>Исходное сообщение JSON</summary>
+        <pre>@Model.Json</pre>
+    </details>
+</section>

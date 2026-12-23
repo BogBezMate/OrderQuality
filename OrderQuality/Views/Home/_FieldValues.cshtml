@@ -1,0 +1,26 @@
+@model System.ValueTuple<OrderQuality.Services.FieldStat, int, int>
+@{
+    var stats = Model.Item1;
+}
+@if (Model.Item2 > 0)
+{
+    <div><strong>@stats.Filled из @Model.Item2</strong> заполнено <span class="muted">(@((100.0 * stats.Filled / Model.Item2).ToString("0.##"))%)</span></div>
+    <div class="muted">Передано @stats.Present · @(stats.Types.Count == 0 ? "без значений" : string.Join(", ", stats.Types.OrderBy(t => t)))</div>
+    @if (stats.FirstInvalid > 0)
+    {
+        <a asp-action="Details" asp-route-id="@stats.FirstInvalid">Ошибки формата · @stats.Invalid сообщений</a>
+        <div class="muted">@stats.InvalidValues из @stats.FormatChecked значений</div>
+    }
+    @if (Model.Item3 > 0)
+    {
+        <a asp-action="Details" asp-route-id="@Model.Item3">Запись с пропуском</a>
+    }
+    @if (Model.Item3 == 0 && stats.FirstInvalid == 0 && stats.FirstPresent != 0)
+    {
+        <a asp-action="Details" asp-route-id="@stats.FirstPresent">Пример с полем</a>
+    }
+}
+else
+{
+    <span>Нет сообщений</span>
+}

@@ -1,0 +1,220 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Обзор";
+    var report = Model.Summary;
+}
+@if (report == null)
+{
+    <section class="empty">
+        <div class="symbol">✓</div>
+        <h1>Качество данных о заказах</h1>
+        <p>Загрузите сообщения ALL_Order или откройте два примера, чтобы посмотреть статистику и сравнить результаты.</p>
+        <div class="buttons">
+            <button class="primary" onclick="document.getElementById('upload').showModal()">Загрузить JSON</button>
+            <form method="post" asp-action="Demo"><button>Открыть примеры</button></form>
+        </div>
+    </section>
+}
+else
+{
+    int id = report.Upload.Id;
+    <div class="heading">
+        <div><h1>Качество сообщений</h1>
+        <p>Проверка №@id · @report.Upload.CreatedUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+        @if (report.FirstMessageUtc.HasValue)
+        {
+            <p>Сообщения с @report.FirstMessageUtc.Value.ToString("dd.MM.yyyy HH:mm") до @(report.LastMessageUtc?.ToString("dd.MM.yyyy HH:mm")) UTC</p>
+        }
+        </div>
+        <form class="filters" method="get" action="@Url.Content("~/")">
+            <label>Выгрузка
+                <select name="id" onchange="this.form.submit()">
+                    @foreach (var file in Model.Files)
+                    {
+                        <option value="@file.Id" selected="@(file.Id == id)">№@file.Id · @file.FileName</option>
+                    }
+                </select>
+            </label>
+            <label>Статус заказа
+                <select name="orderStatus" onchange="this.form.submit()">
+                    <option value="">Все статусы</option>
+                    <option value="none" selected="@(Model.OrderStatus == "none")">Без статуса</option>
+                    @foreach (string code in Model.StatusCodes)
+                    {
+                        <option value="@code" selected="@(code == Model.OrderStatus)">@OrderQuality.Services.OrderChecks.StatusLabel(code)</option>
+                    }
+                </select>
+            </label>
+        </form>
+    </div>
+    @if (!report.UsesNewRules && report.Upload.Messages.Count > 0)
+    {
+        <section>
+            <p>Для этой загрузки сохранены результаты старой версии правил. Повторная проверка создаст отдельную запись и применит актуальные условия.</p>
+            <form method="post" asp-action="Recheck" asp-route-id="@id"><button>Проверить по новым правилам</button></form>
+        </section>
+    }
+    @if (report.Upload.Messages.Count == 0)
+    {
+        <p>В этой выгрузке нет сообщений с выбранным статусом.</p>
+    }
+    <div class="metrics review-metrics">
+        <a asp-action="Index" asp-route-id="@id" asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages" class="metric">
+            <span>Сообщений</span><strong>@report.Upload.Messages.Count</strong>@report.Orders заказов по GUID</a>
+        <a asp-action="Index" asp-route-id="@id" asp-route-status="failed" asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages" class="metric fail">
+            <span>С нарушениями</span><strong>@report.ProblemMessages</strong>@report.MessageRate.ToString("0.##")% сообщений</a>
+        <a asp-action="Index" asp-route-id="@id" asp-route-status="unknown" asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages" class="metric warn">
+            <span>Не проверено</span><strong>@report.Incomplete</strong>Сообщения без нарушений с неполной проверкой</a>
+        <a asp-action="Index" asp-route-id="@id" asp-route-status="passed" asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages" class="metric">
+            <span>Пройдено</span><strong>@report.FullyPassed</strong>Сообщения без нарушений и пропусков</a>
+    </div>
+    <section>
+        <div class="heading"><div><h2>Результаты по правилам</h2><p>Нажми на число или столбец, чтобы открыть сообщения.</p></div>
+        <a asp-action="Compare" asp-route-second="@id" asp-route-orderStatus="@Model.OrderStatus">Сравнить выгрузки →</a></div>
+        @if (report.ProblemMessages == 0)
+        {
+            <p>По выбранным сообщениям нарушений не выявлено.</p>
+        }
+        <div class="@(report.ProblemMessages > 0 ? "split rule-split" : "")">
+            @if (report.ProblemMessages > 0)
+            {
+                <div class="chart"><canvas id="rules" data-report="@JsonSerializer.Serialize(report.Rules.Where(r => r.Failed > 0).OrderByDescending(r => r.Failed).Take(10))" data-id="@id" data-status="@Model.OrderStatus" data-url="@Url.Content("~/")" aria-label="Количество сообщений с нарушениями по правилам"></canvas></div>
+            }
+            <div class="scroll">
+            <table>
+                <thead><tr><th>Правило</th><th>Пройдено</th><th>Нарушено</th><th>Не проверено</th><th>Не применимо</th><th>Доля нарушений</th></tr></thead>
+                <tbody>
+                @foreach (var rule in report.Rules)
+                {
+                    <tr>
+                        @{ var guide = OrderQuality.Services.RuleGuide.Find(rule.Name); }
+                        <td>
+                            <a asp-action="Rules" asp-fragment="@(guide?.Id)">@rule.Name</a>
+                        </td>
+                        @foreach (var (outcome, count) in new[]
+                        {
+                            (ReviewOutcome.Passed, rule.Passed), (ReviewOutcome.Failed, rule.Failed),
+                            (ReviewOutcome.Unknown, rule.Unknown), (ReviewOutcome.NotApplicable, rule.NotApplicable)
+                        })
+                        {
+                            <td>
+                                @if (count > 0)
+                                {
+                                    <a class="@ReviewOutcome.Color(outcome) rule-count"
+                                       aria-label="@rule.Name · @ReviewOutcome.Label(outcome) · @count"
+                                       asp-action="Index" asp-route-id="@id" asp-route-rule="@rule.Name" asp-route-status="@outcome"
+                                       asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages">@count</a>
+                                }
+                                else
+                                {
+                                    <span class="muted">0</span>
+                                }
+                            </td>
+                        }
+                        <td>@(rule.Rate.HasValue ? rule.Rate.Value.ToString("0.##") + "%" : "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </section>
+    @if (Model.Trend.Count > 1 && Model.OrderStatus.Length == 0)
+    {
+        <section>
+            <h2>Динамика доли сообщений с нарушениями</h2>
+            <p>До десяти последних проверок в порядке загрузки. Нажмите на точку, чтобы открыть выгрузку.</p>
+            <div class="chart trend"><canvas id="trend" data-points="@JsonSerializer.Serialize(Model.Trend)" data-url="@Url.Content("~/")"></canvas></div>
+        </section>
+    }
+    <section id="messages">
+        <div class="heading"><div><h2>Сообщения · @Model.Total</h2>
+            @if (Model.Status.Length > 0 || Model.Rule.Length > 0)
+            {
+                <p class="muted">@(Model.Rule.Length > 0 ? Model.Rule + " · " : "")@ReviewOutcome.Label(Model.Status)</p>
+            }
+            </div>
+            <a asp-action="Index" asp-route-id="@id" asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages">Сбросить фильтры</a></div>
+        <form class="filters" method="get" action="@(Url.Content("~/") + "#messages")">
+            <input type="hidden" name="id" value="@id">
+            <input type="hidden" name="orderStatus" value="@Model.OrderStatus">
+            <label>Номер или GUID заказа<input name="search" value="@Model.Search" placeholder="Поиск заказа"></label>
+            <label>Правило<select name="rule">
+                <option value="">Все правила</option>
+                @foreach (var rule in report.Rules)
+                {
+                    <option selected="@(rule.Name == Model.Rule)" value="@rule.Name">@rule.Name</option>
+                }
+            </select></label>
+            <label>Результат<select name="status">
+                <option value="">Все результаты</option>
+                <option value="failed" selected="@(Model.Status == "failed")">Нарушено</option>
+                <option value="unknown" selected="@(Model.Status == "unknown")">Не проверено</option>
+                <option value="passed" selected="@(Model.Status == "passed")">Пройдено</option>
+                <option value="not-applicable" selected="@(Model.Status == "not-applicable")">Не применимо</option>
+            </select></label>
+            <button class="primary">Применить</button>
+        </form>
+        <div class="scroll">
+        <table>
+            <thead><tr><th>№ в файле</th><th>Заказ</th><th>Статус заказа</th><th>Время сообщения, UTC</th><th>Результаты проверки</th><th>Причина</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                var checks = row.Results.Where(check => Model.Rule.Length == 0 || check.Rule == Model.Rule);
+                string outcome = ReviewOutcome.Get(checks);
+                var reasons = checks.Where(check => check.Outcome != Outcome.Passed)
+                    .GroupBy(check => new { check.Rule, check.Explanation }).ToList();
+                <tr>
+                    <td>@row.Position</td>
+                    <td><a asp-action="Details" asp-route-id="@row.Id" asp-route-rule="@Model.Rule" asp-route-status="@Model.Status"
+                           asp-route-search="@Model.Search" asp-route-pageNumber="@Model.Page" asp-route-orderStatus="@Model.OrderStatus"
+                           asp-fragment="@(Model.Rule.Length == 0 ? null : "checks")">@(row.Number ?? "Без номера") →</a></td>
+                    <td>@OrderQuality.Services.OrderChecks.StatusLabel(row.StatusCode)</td>
+                    <td>@(row.SentUtc?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                    <td>
+                        <span class="tag @ReviewOutcome.Color(outcome)">@ReviewOutcome.Label(outcome)</span>
+                    </td>
+                    <td>
+                        @if (outcome == ReviewOutcome.NotApplicable && Model.Rule.Length > 0)
+                        {
+                            <a asp-action="Details" asp-route-id="@row.Id" asp-route-rule="@Model.Rule" asp-route-status="@Model.Status"
+                               asp-route-search="@Model.Search" asp-route-pageNumber="@Model.Page" asp-route-orderStatus="@Model.OrderStatus"
+                               asp-fragment="checks">Почему не применимо</a>
+                        }
+                        @foreach (var error in reasons.Take(3))
+                        {
+                            <div>@error.Key.Rule · @error.Key.Explanation@(error.Count() > 1 ? $" ×{error.Count()}" : "")</div>
+                        }
+                        @if (reasons.Count > 3)
+                        {
+                            <a asp-action="Details" asp-route-id="@row.Id" asp-route-rule="@Model.Rule" asp-route-status="@Model.Status"
+                               asp-route-search="@Model.Search" asp-route-pageNumber="@Model.Page" asp-route-orderStatus="@Model.OrderStatus"
+                               asp-fragment="checks">Другие причины</a>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+        @if (Model.Total == 0)
+        {
+            <p>По выбранным условиям сообщений нет.</p>
+        }
+        @if (Model.PageCount > 1)
+        {
+            <div class="buttons">
+            @if (Model.Page > 1)
+            {
+                <a asp-action="Index" asp-route-id="@id" asp-route-pageNumber="@(Model.Page - 1)" asp-route-rule="@Model.Rule" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages">← Назад</a>
+            }
+            <span>@Model.Page из @Model.PageCount</span>
+            @if (Model.Page < Model.PageCount)
+            {
+                <a asp-action="Index" asp-route-id="@id" asp-route-pageNumber="@(Model.Page + 1)" asp-route-rule="@Model.Rule" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-orderStatus="@Model.OrderStatus" asp-fragment="messages">Далее →</a>
+            }
+            </div>
+        }
+    </section>
+}

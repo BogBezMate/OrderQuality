@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@ViewData["Title"] · Контроль заказов</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body>
+<header><nav>
+    <a class="brand" asp-action="Index"><span class="mark">✓</span> Контроль заказов</a>
+    <a asp-action="Index" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">Обзор</a>
+    <a asp-action="Compare" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Compare" ? "active" : "")">Сравнение</a>
+    <a asp-action="Rules" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Rules" ? "active" : "")">Справочник правил</a>
+    <button class="primary" onclick="document.getElementById('upload').showModal()">+ Загрузить файл</button>
+</nav></header>
+<main>
+    @if (TempData["Error"] != null)
+    {
+        <p class="error" role="alert">@TempData["Error"]</p>
+    }
+    @RenderBody()
+</main>
+<dialog id="upload">
+    <form method="post" enctype="multipart/form-data" asp-action="Import">
+        <h2>Проверить выгрузку</h2>
+        <p>Выберите один файл ALL_Order с сообщением или массивом сообщений. До 50 МБ и 25 000 сообщений.</p>
+        <input type="file" name="file" accept=".json,application/json" required>
+        <div class="buttons"><button type="button" onclick="this.closest('dialog').close()">Отмена</button>
+        <button class="primary">Проверить</button></div>
+    </form>
+</dialog>
+<script src="~/lib/chart.umd.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

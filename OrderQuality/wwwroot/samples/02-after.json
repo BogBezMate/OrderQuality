@@ -1,0 +1,433 @@
+[
+  {
+    "metadata": {
+      "integrationTimestamp": 1796457600000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000001",
+      "number": "ДО-3101",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "deliveredAt": "2026-12-03"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-0000000005dc",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07",
+        "protocolId": "00000000-0000-0000-0000-000000000202"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796457660000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000001",
+      "number": "ДО-3101",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "deliveredAt": "2026-12-03"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": -2,
+          "id": "00000000-0000-0000-0000-0000000005e6",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07",
+        "protocolId": "00000000-0000-0000-0000-000000000203"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796457720000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000002",
+      "number": "ДО-3102",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "deliveredAt": "2026-12-03"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-0000000005f0",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07",
+        "protocolId": "00000000-0000-0000-0000-000000000204"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796457780000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000003",
+      "number": "ДО-3103",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "deliveredAt": "2026-12-01"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-0000000005fa",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796457840000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000004",
+      "number": "ДО-3104",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "deliveredAt": "2026-12-03"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-000000000604",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796457900000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000005",
+      "number": "ДО-3105",
+      "delivery": {
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "deliveredAt": "2026-12-03"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-00000000060e",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796457960000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000006",
+      "number": "ДО-3106",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "plannedDate": "07.12.2026"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-000000000618",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07",
+        "protocolId": "00000000-0000-0000-0000-000000000208"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796458020000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000007",
+      "number": "ДО-3107",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "deliveredAt": "2026-12-03"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-000000000622",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          },
+          "reserve": [
+            {
+              "MOLId": "8001000012345678",
+              "quantity": 8
+            }
+          ]
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07",
+        "protocolId": "00000000-0000-0000-0000-000000000209"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796458080000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000008",
+      "number": "ДО-3108",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "deliveredAt": "2026-12-03"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-00000000062c",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07",
+        "protocolId": "00000000-0000-0000-0000-00000000020a"
+      }
+    }
+  },
+  {
+    "metadata": {
+      "integrationTimestamp": 1796458140000
+    },
+    "messageObject": {
+      "id": "20000000-0000-4000-a000-000000000009",
+      "number": "ДО-3109",
+      "delivery": {
+        "plannedTimeBegin": "09:00:00",
+        "plannedTimeEnd": "15:00:00",
+        "shippedAt": "2026-12-02",
+        "deliveredAt": "2026-12-03"
+      },
+      "specification": [
+        {
+          "itemNumber": 1,
+          "quantity": 3,
+          "id": "00000000-0000-0000-0000-000000000636",
+          "nomenclatureId": "00000000-0000-0000-0000-000000000b54",
+          "isService": false,
+          "price": 1200,
+          "totalAmount": 3600,
+          "subdivisionId": "80010000000020A9",
+          "delivery": {
+            "methodId": "800100000000768F"
+          }
+        }
+      ],
+      "statusId": "800100000000011F",
+      "stateName": "Updated",
+      "createdAt": "2026-12-01T08:00:00Z",
+      "shopId": "800100000000001B",
+      "managerId": "00000000-0000-0000-0000-0000000001fe",
+      "paymentTypeId": "8001000000000001",
+      "organization": {
+        "clientId": "00000000-0000-0000-0000-000000000200"
+      },
+      "planning": {
+        "plannedDate": "2026-12-07",
+        "protocolId": "00000000-0000-0000-0000-00000000020b"
+      }
+    }
+  }
+]
